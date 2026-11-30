@@ -275,7 +275,17 @@ public class DataStreamToSpannerLTBase extends TemplateLoadTestBase {
             try {
               long rowCount = spannerResourceManager.getRowCount(entry.getKey());
               RowRange range = entry.getValue();
-              return rowCount >= range.min && rowCount <= range.max;
+              boolean inRange = rowCount >= range.min && rowCount <= range.max;
+              // Logged on every poll so that a timeout shows whether the pipeline was still
+              // making progress or had stalled short of the expected count.
+              LOG.info(
+                  "Table {} has {} rows in Spanner, expected between {} and {}: {}",
+                  entry.getKey(),
+                  rowCount,
+                  range.min,
+                  range.max,
+                  inRange ? "met" : "not met");
+              return inRange;
             } catch (Exception e) {
               LOG.warn("Error checking row count for table {}: {}", entry.getKey(), e.getMessage());
               return false;
