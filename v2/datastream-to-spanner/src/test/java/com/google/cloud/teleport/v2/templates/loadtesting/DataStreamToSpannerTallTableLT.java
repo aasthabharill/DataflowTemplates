@@ -33,9 +33,14 @@ import org.junit.runners.JUnit4;
 @RunWith(JUnit4.class)
 public class DataStreamToSpannerTallTableLT extends DataStreamToSpannerLTBase {
 
+  /**
+   * Passing runs of this test have taken between about 5 and 6.5 hours to load all rows, so a 7
+   * hour limit failed on normal run-to-run variance. Runtime regressions are still flagged by the
+   * load test observer, which compares RunTime against earlier runs.
+   */
   @Override
   protected Duration getLoadTestTimeout() {
-    return Duration.ofHours(7);
+    return Duration.ofHours(9);
   }
 
   @Test
